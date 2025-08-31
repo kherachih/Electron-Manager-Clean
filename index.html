@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdManager - Gestionnaire de Campagnes Publicitaires</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .sidebar-icon {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-800 text-white flex flex-col">
+        <div class="h-16 flex items-center justify-center text-2xl font-bold border-b border-slate-700">
+            AdManager
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="#dashboard" class="nav-link flex items-center px-4 py-2 rounded-lg bg-slate-700">
+                <svg class="sidebar-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                Tableau de bord
+            </a>
+            <a href="#clients" class="nav-link flex items-center px-4 py-2 rounded-lg hover:bg-slate-700">
+                <svg class="sidebar-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Clients
+            </a>
+            <a href="#campaigns" class="nav-link flex items-center px-4 py-2 rounded-lg hover:bg-slate-700">
+                <svg class="sidebar-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Campagnes
+            </a>
+            <a href="#offers" class="nav-link flex items-center px-4 py-2 rounded-lg hover:bg-slate-700">
+                <svg class="sidebar-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                </svg>
+                Offres
+            </a>
+            <a href="#payments" class="nav-link flex items-center px-4 py-2 rounded-lg hover:bg-slate-700">
+                <svg class="sidebar-icon mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Dettes & Paiements
+            </a>
+        </nav>
+        <div class="px-4 py-4 border-t border-slate-700">
+            <button id="saveButton" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">
+                Sauvegarder
+            </button>
+        </div>
+    </aside>
+    <!-- Main Content -->
+    <main class="flex-1 p-6 lg:p-10 overflow-y-auto">
+        <!-- Dashboard Page -->
+        <section id="dashboard" class="page">
+            <div class="w-full max-w-7xl mx-auto">
+                <h1 class="text-3xl font-bold text-slate-800 mb-6">Tableau de bord</h1>
+                <p class="mb-8 text-slate-600">
+                    Bienvenue sur votre tableau de bord. Voici un aperçu de la performance de votre activité pour le mois en cours, vous permettant de visualiser rapidement les bénéfices, les dépenses et les clients les plus importants.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Bénéfice Total (Mois)</h3>
+                        <p id="totalProfit" class="text-3xl font-bold text-green-600 mt-2">0 DA</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Total Encaissé (DA)</h3>
+                        <p id="totalCollected" class="text-3xl font-bold text-slate-800 mt-2">0 DA</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Total Dépensé ($)</h3>
+                        <p id="totalSpent" class="text-3xl font-bold text-slate-800 mt-2">$0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Nouveaux Clients</h3>
+                        <p id="newClients" class="text-3xl font-bold text-slate-800 mt-2">0</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="font-bold text-lg mb-4 text-slate-800">Évolution des bénéfices (6 derniers mois)</h3>
+                        <div class="chart-container">
+                            <canvas id="profitChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="font-bold text-lg mb-4 text-slate-800">Clients les plus rentables (Mois)</h3>
+                        <div class="chart-container">
+                            <canvas id="topClientsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Clients Page -->
+        <section id="clients" class="page hidden">
+            <div class="w-full max-w-7xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-slate-800">Gestion des Clients</h1>
+                    <button id="addClientBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">
+                        + Ajouter un client
+                    </button>
+                </div>
+                <p class="mb-8 text-slate-600">
+                    Cette section vous permet de gérer l'ensemble de votre portefeuille client. Vous pouvez rechercher un client spécifique, consulter son solde et accéder à sa fiche détaillée pour voir l'historique de ses paiements et campagnes.
+                </p>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <input type="text" id="clientSearch" placeholder="Rechercher par nom, numéro, réseaux sociaux..." class="w-full p-3 border border-slate-300 rounded-lg mb-4">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="border-b bg-slate-50">
+                                    <th class="p-4 font-semibold">Nom Complet</th>
+                                    <th class="p-4 font-semibold">Téléphone</th>
+                                    <th class="p-4 font-semibold">Réseaux Sociaux</th>
+                                    <th class="p-4 font-semibold">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Campaigns Page -->
+        <section id="campaigns" class="page hidden">
+            <div class="w-full max-w-7xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-slate-800">Gestion des Campagnes</h1>
+                    <button id="addCampaignBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">
+                        + Créer une campagne
+                    </button>
+                </div>
+                <p class="mb-8 text-slate-600">
+                    Suivez ici toutes vos campagnes publicitaires, qu'elles soient en cours ou terminées. Visualisez rapidement le budget consommé par rapport au budget prévu et identifiez les campagnes qui dépassent leurs prévisions.
+                </p>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="border-b bg-slate-50">
+                                    <th class="p-4 font-semibold">Client</th>
+                                    <th class="p-4 font-semibold">Date de début</th>
+                                    <th class="p-4 font-semibold">Prix Offre (DA)</th>
+                                    <th class="p-4 font-semibold">Budget ($)</th>
+                                    <th class="p-4 font-semibold">Progression</th>
+                                    <th class="p-4 font-semibold">Statut</th>
+                                    <th class="p-4 font-semibold text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="campaignTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+                    <!-- Page Offres -->
+        <section id="offers" class="page hidden">
+            <div class="w-full max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-800 mb-2">Gestion des Offres</h1>
+                        <p class="text-slate-600">
+                            Gérez vos offres publicitaires avec leurs prix, budgets et durées de diffusion.
+                        </p>
+                    </div>
+                    <button id="addOfferBtn" class="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                        + Créer une offre
+                    </button>
+                </div>
+                
+                <!-- Statistiques des offres -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Total Offres</h3>
+                        <p id="totalOffers" class="text-3xl font-bold text-slate-800 mt-2">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Prix Moyen</h3>
+                        <p id="avgPrice" class="text-3xl font-bold text-blue-600 mt-2">0 DA</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-sm font-medium text-slate-500">Budget Moyen</h3>
+                        <p id="avgBudget" class="text-3xl font-bold text-green-600 mt-2">$0</p>
+                    </div>
+                </div>
+                
+                <!-- Conteneur principal pour la recherche et le tableau -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <!-- Barre de recherche -->
+                    <div class="mb-4">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="offerSearch" 
+                                placeholder="Rechercher une offre par nom..."
+                                class="w-full p-3 pl-10 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Tableau des offres -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-slate-50 border-b border-slate-200">
+                                <tr>
+                                    <th class="p-4 text-left text-sm font-semibold text-slate-700">Nom de l'offre</th>
+                                    <th class="p-4 text-left text-sm font-semibold text-slate-700">Prix (DA)</th>
+                                    <th class="p-4 text-left text-sm font-semibold text-slate-700">Budget ($)</th>
+                                    <th class="p-4 text-left text-sm font-semibold text-slate-700">Durée</th>
+                                    <th class="p-4 text-left text-sm font-semibold text-slate-700">Plateformes</th>
+                                    <th class="p-4 text-left text-sm font-semibold text-slate-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="offerTableBody" class="divide-y divide-slate-200">
+                                <!-- Les offres seront chargées ici dynamiquement -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Payments Page -->
+        <section id="payments" class="page hidden">
+            <div class="w-full max-w-7xl mx-auto">
+                <h1 class="text-3xl font-bold text-slate-800 mb-6">Dettes et Paiements</h1>
+                <p class="mb-8 text-slate-600">
+                    Consultez un résumé clair des finances de vos clients. Cette vue met en évidence les clients qui ont une dette envers vous (solde négatif) et ceux qui disposent d'un crédit (solde positif), vous aidant à gérer efficacement votre trésorerie.
+                </p>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="border-b bg-slate-50">
+                                    <th class="p-4 font-semibold">Client</th>
+                                    <th class="p-4 font-semibold">Solde (DA)</th>
+                                    <th class="p-4 font-semibold">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="debtTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal pour ajouter un client -->
+    <div id="clientModal" class="modal fixed inset-0 bg-slate-900 bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-screen overflow-y-auto">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-slate-800">Nouveau Client</h2>
+                    <button id="closeClientModal" class="text-slate-400 hover:text-slate-600 transition-colors duration-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <p class="text-slate-600 mt-1">Ajoutez les informations de votre nouveau client.</p>
+            </div>
+    
+            <form id="clientForm" class="p-6 space-y-6">
+                <!-- Informations de base -->
+                <div>
+                    <label for="clientName" class="block text-sm font-semibold text-slate-700 mb-2">
+                        Nom complet *
+                    </label>
+                    <input 
+                        type="text" 
+                        id="clientName" 
+                        name="name"
+                        required 
+                        placeholder="Ex: Nom de la page"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    >
+                </div>
+                <div>
+                    <label for="clientPhone" class="block text-sm font-semibold text-slate-700 mb-2">
+                        Téléphone
+                    </label>
+                    <input 
+                        type="tel" 
+                        id="clientPhone" 
+                        name="phone"
+                        placeholder="Ex: 06 12 34 56 78"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    >
+                </div>
+    
+                <!-- Réseaux sociaux -->
+                <div class="space-y-4">
+                    <label class="block text-sm font-semibold text-slate-700">
+                        Réseaux sociaux (Optionnel)
+                    </label>
+                    <!-- Facebook -->
+                    <div>
+                        <label class="flex items-center cursor-pointer mt-2">
+                            <input type="checkbox" id="hasFacebook" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                            <span class="ml-3 text-sm font-medium text-slate-700">Ajouter une page Facebook</span>
+                        </label>
+                        <div id="facebookField" class="relative mt-2 hidden">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg class="w-5 h-5 text-slate-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd"></path></svg>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="clientFbPage" 
+                                name="facebook"
+                                placeholder="URL de la page Facebook"
+                                class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            >
+                        </div>
+                    </div>
+                    <!-- Instagram -->
+                    <div>
+                        <label class="flex items-center cursor-pointer mt-2">
+                            <input type="checkbox" id="hasInstagram" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                            <span class="ml-3 text-sm font-medium text-slate-700">Ajouter un profil Instagram</span>
+                        </label>
+                        <div id="instagramField" class="relative mt-2 hidden">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg class="w-5 h-5 text-slate-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.386 1.363.435 2.427.048 1.067.06 1.407.06 3.808s-.012 2.741-.06 3.808c-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.386-2.427.435-1.067.048-1.407.06-3.808.06s-2.741-.012-3.808-.06c-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.386-1.363-.435-2.427-.048-1.067-.06-1.407-.06-3.808s.012-2.741.06-3.808c.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 016.08 2.525c.636-.247 1.363-.386 2.427-.435C9.531 2.013 9.885 2 12.315 2zM12 7a5 5 0 100 10 5 5 0 000-10zm0 8a3 3 0 110-6 3 3 0 010 6zm5.75-9.25a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z" clip-rule="evenodd"></path></svg>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="clientInstagramPage" 
+                                name="instagram"
+                                placeholder="Nom d'utilisateur Instagram"
+                                class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            >
+                        </div>
+                    </div>
+                    <!-- TikTok -->
+                    <div>
+                        <label class="flex items-center cursor-pointer mt-2">
+                            <input type="checkbox" id="hasTiktok" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                            <span class="ml-3 text-sm font-medium text-slate-700">Ajouter un profil TikTok</span>
+                        </label>
+                        <div id="tiktokField" class="relative mt-2 hidden">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg class="w-5 h-5 text-slate-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-2.43.05-4.86-.95-6.43-2.8-1.51-1.8-2.2-4.14-2.08-6.35.17-2.89 1.91-5.11 4.19-6.51 2.46-1.52 5.38-1.66 7.92-.37.04 1.52.02 3.04.01 4.56-.95-.31-1.9-.52-2.85-.63-1.92-.23-3.84.07-5.54.87-1.9 1.12-2.95 3.14-2.95 5.36 0 2.14 1.02 4.14 2.92 5.23 1.52.89 3.33 1.17 5.03.74 1.2-.31 2.25-1.15 2.85-2.34.62-1.21.76-2.6.76-3.96.01-2.56-.01-5.12.01-7.68z"></path></svg>
+                            </span>
+                            <input 
+                                type="text" 
+                                id="clientTiktokPage" 
+                                name="tiktok"
+                                placeholder="Nom d'utilisateur TikTok"
+                                class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            >
+                        </div>
+                    </div>
+                </div>
+                <!-- Boutons d'action -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-6 border-t border-slate-200">
+                    <button 
+                        type="button" 
+                        id="cancelClientBtn" 
+                        class="flex-1 px-6 py-3 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-colors duration-200"
+                    >
+                        Annuler
+                    </button>
+                    <button 
+                        type="submit" 
+                        class="flex-1 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                    >
+                        Ajouter le client
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal pour créer une campagne -->
+<div id="campaignModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300">
+    <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-lg transform transition-all scale-95">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-slate-800">Créer une nouvelle campagne</h3>
+            <button id="closeCampaignModal" class="text-slate-500 hover:text-slate-800">&times;</button>
+        </div>
+        <form id="campaignForm">
+            <div class="mb-4">
+                <label for="campaignName" class="block text-sm font-medium text-slate-700 mb-1">Nom de la campagne</label>
+                <input type="text" id="campaignName" class="w-full p-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+            </div>
+            <div class="mb-4">
+                <label for="campaignClient" class="block text-sm font-medium text-slate-700 mb-1">Client</label>
+                <select id="campaignClient" class="w-full p-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                    <option value="" disabled selected>Sélectionner un client</option>
+                    <!-- Options chargées par JS -->
+                </select>
+            </div>
+            <div class="mb-4">
+                <label for="campaignOfferSelect" class="block text-sm font-medium text-slate-700 mb-1">Offre</label>
+                <select id="campaignOfferSelect" class="w-full p-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                    <option value="" disabled selected>Sélectionner une offre</option>
+                    <!-- Options chargées par JS -->
+                </select>
+            </div>
+            <div class="mb-4">
+                <label for="campaignStartDate" class="block text-sm font-medium text-slate-700 mb-1">Date de début</label>
+                <input type="date" id="campaignStartDate" class="w-full p-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+            </div>
+            <div class="mb-6 bg-slate-50 p-4 rounded-md border border-slate-200">
+                <h4 class="text-md font-semibold text-slate-700 mb-2">Résumé de l'offre</h4>
+                <div class="text-sm text-slate-600 space-y-1">
+                    <p><strong>Prix (facturé au client):</strong> <span id="campaignOfferPrice" class="font-semibold">--</span></p>
+                    <p><strong>Budget (dépenses pub):</strong> <span id="campaignOfferBudget" class="font-semibold">--</span></p>
+                    <p><strong>Durée:</strong> <span id="campaignOfferDuration" class="font-semibold">--</span></p>
+                    <p><strong>Date de fin estimée:</strong> <span id="campaignOfferEndDate" class="font-semibold">--</span></p>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-4">
+                <button type="button" id="cancelCampaignBtn" class="px-4 py-2 bg-slate-200 text-slate-800 rounded-md hover:bg-slate-300 transition-colors duration-300">Annuler</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow transition-colors duration-300">Créer la campagne</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Modal pour modifier une campagne -->
+    <div id="editCampaignModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity duration-300 p-4">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-lg transform transition-all scale-95">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-slate-800">Modifier la campagne</h3>
+                <button id="closeEditCampaignModal" class="text-slate-500 hover:text-slate-800">&times;</button>
+            </div>
+            <form id="editCampaignForm">
+                <input type="hidden" id="editCampaignId">
+                <div class="mb-4 bg-slate-50 p-3 rounded-md">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Client</label>
+                    <p id="editCampaignClientName" class="font-semibold text-slate-800"></p>
+                </div>
+                <div class="mb-4 bg-slate-50 p-3 rounded-md">
+                    <label class="block text-sm font-medium text-slate-500 mb-1">Offre</label>
+                    <p id="editCampaignOfferName" class="font-semibold text-slate-800"></p>
+                </div>
+                <div class="mb-4">
+                    <label for="editCampaignStartDate" class="block text-sm font-medium text-slate-700 mb-1">Date de début</label>
+                    <input type="date" id="editCampaignStartDate" class="w-full p-2 border border-slate-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div class="flex justify-end space-x-4 mt-8 pt-4 border-t border-slate-200">
+                    <button type="button" id="cancelEditCampaignBtn" class="px-4 py-2 bg-slate-200 text-slate-800 rounded-md hover:bg-slate-300 transition-colors duration-300">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow transition-colors duration-300">Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal pour enregistrer un paiement -->
+    <div id="paymentModal" class="modal fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h2 class="text-xl font-bold mb-4">Enregistrer un paiement</h2>
+            <form id="paymentForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="paymentClient">
+                        Client
+                    </label>
+                    <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="paymentClient" required>
+                        <option value="">Sélectionner un client</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="paymentAmount">
+                        Montant (DA)
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="paymentAmount" type="number" step="0.01" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="paymentDate">
+                        Date
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="paymentDate" type="date" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="paymentDescription">
+                        Description
+                    </label>
+                    <textarea class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="paymentDescription" rows="3"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" id="cancelPaymentBtn" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">
+                        Annuler
+                    </button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal pour les détails d'un client -->
+    <div id="clientDetailsModal" class="modal fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Détails du client</h2>
+                <button id="closeClientDetailsBtn" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="clientDetailsContent">
+                <!-- Le contenu sera généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour les détails d'une campagne -->
+    <div id="campaignDetailsModal" class="modal fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Détails de la campagne</h2>
+                <button id="closeCampaignDetailsBtn" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="campaignDetailsContent">
+                <!-- Le contenu sera généré dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour créer une offre -->
+<div id="offerModal" class="modal fixed inset-0 bg-slate-900 bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-screen overflow-y-auto">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-slate-800">Créer une nouvelle offre</h2>
+                        <button id="closeOfferModal" class="text-slate-400 hover:text-slate-600 transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-slate-600 mt-1">Configurez votre nouvelle offre publicitaire</p>
+                </div>
+                
+                <form id="offerForm" class="p-6 space-y-6">
+                    <!-- Nom de l'offre -->
+                    <div>
+                        <label for="offerName" class="block text-sm font-semibold text-slate-700 mb-2">
+                            Nom de l'offre *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="offerName" 
+                            name="name"
+                            required 
+                            placeholder="Ex: Pack Social Media Premium"
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        >
+                    </div>
+                    
+                    <!-- Prix et Budget en ligne -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="offerPrice" class="block text-sm font-semibold text-slate-700 mb-2">
+                                Prix (DA) *
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="offerPrice" 
+                                    name="price"
+                                    required 
+                                    min="0"
+                                    step="1000"
+                                    placeholder="50000"
+                                    class="w-full pl-4 pr-12 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                >
+                                <span class="absolute right-3 top-3 text-slate-500 text-sm font-medium">DA</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="offerBudget" class="block text-sm font-semibold text-slate-700 mb-2">
+                                Budget ($) *
+                            </label>
+                            <div class="relative">
+                                <input 
+                                    type="number" 
+                                    id="offerBudget" 
+                                    name="budget"
+                                    required 
+                                    min="0"
+                                    step="10"
+                                    placeholder="100"
+                                    class="w-full pl-4 pr-12 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                >
+                                <span class="absolute right-3 top-3 text-slate-500 text-sm font-medium">$</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Durée -->
+                    <div>
+                        <label for="offerDuration" class="block text-sm font-semibold text-slate-700 mb-2">
+                            Durée de la campagne *
+                        </label>
+                        <select 
+                            id="offerDuration" 
+                            name="duration"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                        >
+                            <option value="">Sélectionner une durée</option>
+                            <option value="3">3 jours</option>
+                            <option value="5">5 jours</option>
+                            <option value="7">7 jours (1 semaine)</option>
+                            <option value="10">10 jours</option>
+                            <option value="14">14 jours (2 semaines)</option>
+                            <option value="21">21 jours (3 semaines)</option>
+                            <option value="30">30 jours (1 mois)</option>
+                            <option value="45">45 jours</option>
+                            <option value="60">60 jours (2 mois)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Plateformes -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-3">
+                            Plateformes de diffusion
+                            <span class="text-xs font-normal text-slate-500">(Sélectionnez une ou plusieurs plateformes)</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors duration-200">
+                                <input type="checkbox" name="platforms" value="Facebook" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">📘 Facebook</span>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors duration-200">
+                                <input type="checkbox" name="platforms" value="Instagram" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">📷 Instagram</span>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors duration-200">
+                                <input type="checkbox" name="platforms" value="Google Ads" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">🔍 Google Ads</span>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors duration-200">
+                                <input type="checkbox" name="platforms" value="YouTube" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">📹 YouTube</span>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors duration-200">
+                                <input type="checkbox" name="platforms" value="TikTok" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">🎵 TikTok</span>
+                            </label>
+                            
+                            <label class="flex items-center p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors duration-200">
+                                <input type="checkbox" name="platforms" value="LinkedIn" class="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500">
+                                <span class="ml-3 text-sm font-medium text-slate-700">💼 LinkedIn</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons d'action -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200">
+                        <button 
+                            type="button" 
+                            id="cancelOfferBtn" 
+                            class="flex-1 px-6 py-3 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-colors duration-200"
+                        >
+                            Annuler
+                        </button>
+                        <button 
+                            type="submit" 
+                            class="flex-1 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                        >
+                            Créer l'offre
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    <!-- Modal pour finaliser une campagne -->
+    <div id="finalizeCampaignModal" class="modal fixed inset-0 bg-slate-900 bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="px-6 py-4 border-b border-slate-200">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-slate-800">Finaliser la Campagne</h2>
+                    <button id="closeFinalizeModal" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <p class="text-slate-600 mt-1">Saisissez le budget final consommé pour cette campagne.</p>
+            </div>
+            <form id="finalizeCampaignForm" class="p-6 space-y-4">
+                <input type="hidden" id="finalizeCampaignId">
+                <input type="hidden" id="finalizeClientId">
+                <input type="hidden" id="finalizeOfferSold">
+                <div>
+                    <label for="consumedBudget" class="block text-sm font-semibold text-slate-700 mb-2">
+                        Budget Consommé ($) *
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="number" 
+                            id="consumedBudget" 
+                            name="consumedBudget"
+                            required 
+                            min="0"
+                            step="0.01"
+                            placeholder="Ex: 145.50"
+                            class="w-full pl-4 pr-12 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        >
+                        <span class="absolute right-3 top-3 text-slate-500 font-medium">$</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Le budget initial prévu pour cette campagne était de <strong id="initialBudget">...</strong>.</p>
+                </div>
+                <div class="flex gap-3 pt-4 border-t border-slate-200">
+                    <button type="button" id="cancelFinalizeBtn" class="flex-1 px-6 py-3 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50">
+                        Annuler
+                    </button>
+                    <button type="submit" class="flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">
+                        Suivant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de paiement -->
+<div id="paymentConfirmationModal" class="modal fixed inset-0 bg-slate-900 bg-opacity-50 hidden flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="px-6 py-4 border-b border-slate-200">
+            <h2 class="text-2xl font-bold text-slate-800">Confirmation de Paiement</h2>
+            <p class="text-slate-600 mt-1">La campagne est terminée. Le client a-t-il réglé le montant ?</p>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="paymentConfirmCampaignId">
+            <input type="hidden" id="paymentConfirmSpentBudget">
+            <input type="hidden" id="paymentConfirmClientId">
+            <input type="hidden" id="paymentConfirmOfferSold">
+            
+            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-center">
+                <p class="text-sm text-slate-600">Montant de la facture</p>
+                <p id="paymentConfirmAmount" class="text-3xl font-bold text-slate-800">... DA</p>
+            </div>
+
+            <div class="flex gap-3 pt-4 border-t border-slate-200">
+                <button type="button" id="confirmPaymentBtn" class="flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">
+                    Oui, payé
+                </button>
+                <button type="button" id="skipPaymentBtn" class="flex-1 px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700">
+                    Non, pas encore
+                </button>
+            </div>
+             <div class="text-center mt-2">
+                <button type="button" id="cancelPaymentConfirmationBtn" class="text-sm text-slate-600 hover:underline">Annuler</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="./renderer.js"></script>
+</body>
+</html>
